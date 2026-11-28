@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>客服 Agent 上线体检台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 13px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         background: #F5F7FA; color: #1F2937; padding: 20px 24px 32px; }
+  h1 { font-size: 17px; font-weight: 700; color: #1F3864; }
+  .sub { color: #6B7280; font-size: 12px; margin-top: 2px; }
+  .bar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .tag { background: #E8EEF9; color: #1F3864; border-radius: 3px; padding: 2px 7px; font-size: 11px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid #E3E8EF; border-radius: 6px; padding: 12px 14px; }
+  .kpi .n { font-size: 22px; font-weight: 700; color: #1F3864; line-height: 1.2; }
+  .kpi .l { font-size: 11px; color: #6B7280; margin-top: 2px; }
+  .kpi.warn .n { color: #B45309; }
+  .kpi.bad .n { color: #B91C1C; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 14px; }
+  .tab { padding: 6px 14px; font-size: 12px; border: 1px solid #E3E8EF; background: #fff;
+         border-radius: 4px; cursor: pointer; color: #4B5563; }
+  .tab.on { background: #1F3864; color: #fff; border-color: #1F3864; }
+  .panel { display: none; }
+  .panel.on { display: block; }
+  .cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; }
+  .card { background: #fff; border: 1px solid #E3E8EF; border-radius: 6px; overflow: hidden; }
+  .card h2 { font-size: 12px; font-weight: 600; color: #374151; padding: 10px 14px;
+             border-bottom: 1px solid #EEF1F5; background: #FAFBFD; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 11px; color: #6B7280; font-weight: 500; text-align: left;
+       padding: 7px 10px; border-bottom: 1px solid #EEF1F5; }
+  td { padding: 8px 10px; border-bottom: 1px solid #F3F5F8; font-size: 12px; vertical-align: top; }
+  tr.row { cursor: pointer; }
+  tr.row:hover { background: #F7F9FC; }
+  tr.row.on { background: #EEF4FF; }
+  .sev { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 3px; }
+  .BLOCK { background: #FDE8E8; color: #B91C1C; }
+  .WARN { background: #FEF3C7; color: #92400E; }
+  .INFO { background: #E8EEF9; color: #1F3864; }
+  .detail { padding: 14px; }
+  .detail .t { font-size: 14px; font-weight: 700; color: #1F3864; margin-bottom: 8px; }
+  .kv { display: flex; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .kv b { color: #374151; min-width: 52px; font-weight: 600; }
+  .ev { background: #F7F9FC; border-left: 3px solid #C7D2FE; padding: 8px 10px;
+        font-size: 12px; color: #374151; margin: 8px 0; }
+  .fix { background: #F0F9F4; border-left: 3px solid #34A853; padding: 8px 10px;
+         font-size: 12px; color: #14532D; }
+  .graph { padding: 16px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .node { border: 1px solid #CBD5E1; border-radius: 5px; padding: 7px 11px; font-size: 12px;
+          background: #fff; }
+  .node.intent { border-color: #1F3864; color: #1F3864; font-weight: 600; }
+  .node.tool { border-color: #93C5FD; background: #F0F6FF; }
+  .node.ghost { border-color: #DC2626; color: #B91C1C; background: #FEF2F2;
+                border-style: dashed; }
+  .chain { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .arrow { color: #9CA3AF; font-size: 12px; }
+  .legend { font-size: 11px; color: #6B7280; padding: 0 16px 14px; }
+  .quota { padding: 14px; }
+  .qrow { margin-bottom: 14px; }
+  .qname { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .meter { height: 8px; background: #EEF1F5; border-radius: 4px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: #34A853; }
+  .meter i.warn { background: #F59E0B; }
+  .meter i.bad { background: #DC2626; }
+  .qmeta { font-size: 11px; color: #6B7280; margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div>
+    <h1>客服 Agent 上线体检台</h1>
+    <div class="sub">cs-online-v3 ｜ 14 通合成样本 ｜ 一条命令出结论，有阻断项时退出码 1</div>
+  </div>
+  <span class="tag">badcase 归因</span>
+  <span class="tag">编排配置校验</span>
+  <span class="tag">配额与成本</span>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><div class="n">50.0%</div><div class="l">自助解决率</div></div>
+  <div class="kpi warn"><div class="n">14.3%</div><div class="l">转人工率</div></div>
+  <div class="kpi bad"><div class="n">13</div><div class="l">阻断项（对话 9 / 配置 4）</div></div>
+  <div class="kpi"><div class="n">3.07</div><div class="l">平均满意度</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-p="p1">badcase 队列</div>
+  <div class="tab" data-p="p2">编排配置</div>
+  <div class="tab" data-p="p3">配额与成本</div>
+</div>
+
+<div class="panel on" id="p1">
+  <div class="cols">
+    <div class="card">
+      <h2>按「还能不能事后补救」排序</h2>
+      <table>
+        <thead><tr><th style="width:58px">级别</th><th>类别</th><th style="width:52px">条数</th><th>修复方</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>证据与动作</h2>
+      <div class="detail" id="detail"></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel" id="p2">
+  <div class="card">
+    <h2>意图 → 工具 编排（红线 = 配置阶段就能查出来的事故）</h2>
+    <div class="graph" id="graph"></div>
+    <div class="legend">虚线红框 = 引用了不存在的工具：线上表现是「意图识别对了，但答不出来」。</div>
+  </div>
+</div>
+
+<div class="panel" id="p3">
+  <div class="card">
+    <h2>租户配额（超限动作决定客户体验，也决定月底会不会扯皮）</h2>
+    <div class="quota" id="quota"></div>
+  </div>
+</div>
+
+<script>
+var CASES = [
+  {sev:"BLOCK", cat:"该转人工没转", n:6, owner:"流程 / 阈值",
+   ev:"D003：用户连不上 wifi，三轮自动化后仍是「请恢复出厂设置」，标记未解决且全程未转人工。",
+   fix:"按情绪与意图设转人工阈值：同一问题出现第三次、或命中「投诉」类词，直接转人工，别让机器人打第四轮。"},
+  {sev:"BLOCK", cat:"工具没调通", n:2, owner:"研发 / 接口",
+   ev:"D002：logi_trace 调用失败（5200ms 超时），但模型继续生成「已帮您查到，正在派送中」。",
+   fix:"工具失败时回复策略要跟着变：说清「物流接口暂时查不到」，给转人工或登记工单两条路；重试一次仍未通就兜底。最怕的是假装成功。"},
+  {sev:"BLOCK", cat:"口径自相矛盾", n:1, owner:"业务口径",
+   ev:"D001：同一通对话里先答「7 个工作日」，后答「15 个工作日」。",
+   fix:"把退款时效收成一个唯一口径源，模型只允许引用该字段；口径没统一前不要放量——用户会把第一句当承诺。"},
+  {sev:"WARN", cat:"意图没识别对", n:2, owner:"算法 / 训练集",
+   ev:"D005：「那个能连几个设备」被判为 product_spec，置信度 0.41，没有澄清追问直接作答。",
+   fix:"低置信度时先澄清一句（「您问的是连接设备数量吗」），而不是硬猜；同义说法补进训练集。"},
+  {sev:"WARN", cat:"语气把用户惹毛", n:2, owner:"话术模板",
+   ev:"D008：回复「超出时限不符合规定，无法为您办理退货」。",
+   fix:"模板话术去掉「无法」「请您自行」，改成给下一步：即便不能退，也要说清能做什么（换修、延保、投诉升级）。"},
+  {sev:"WARN", cat:"知识没命中", n:1, owner:"知识库运营",
+   ev:"D007：固件回滚下载地址，机器人回「不太清楚，建议您咨询官网」。",
+   fix:"把缺失问答补进知识库并标注生效范围；命中不了的直接转人工，不要让用户去官网大海捞针。"},
+  {sev:"WARN", cat:"来回追问打转", n:1, owner:"对话策略",
+   ev:"D006：用户三次说「改收货地址」，机器人三次回「请提供订单号」。",
+   fix:"同一问题第三次出现必须换策略：主动带出该用户最近一笔订单让用户确认，而不是继续索要订单号。"},
+  {sev:"INFO", cat:"单轮等太久", n:1, owner:"研发 / 性能",
+   ev:"D009：invoice_create 单轮 9200ms，超过用户可感知阈值 8000ms。",
+   fix:"先分清是模型慢还是工具慢；异步化开票这类长耗时动作，先回执再回调。"}
+];
+
+var AGENT = {
+  intents: [
+    {n:"order_status", tools:["order_query","logi_trace"], note:"澄清开"},
+    {n:"refund_create", tools:["refund_create"], note:"高风险 · 无人工兜底"},
+    {n:"tech_support", tools:["ticket_create"], note:"两必填参数 · 不澄清"},
+    {n:"complaint", tools:[], note:"声明转人工 · 未设阈值"},
+    {n:"faq", tools:["kb_search"], note:"工具不存在"}
+  ]
+};
+
+var QUOTA = [
+  {t:"brand-a", s:0.7, k:0.2, state:"OK", act:"degrade", cost:"0.23",
+   adv:"正常，降级目标已配置"},
+  {t:"brand-b", s:116.7, k:76.4, state:"OVER", act:"bill", cost:"0.18",
+   adv:"已超限仍按量计费：先与客户对齐预算，否则月底一定扯皮"}
+];
+
+var rowsEl = document.getElementById("rows");
+var detailEl = document.getElementById("detail");
+
+function cls(sev){ return sev === "BLOCK" ? "BLOCK" : (sev === "WARN" ? "WARN" : "INFO"); }
+
+function pick(i){
+  var c = CASES[i];
+  [].forEach.call(rowsEl.children, function(tr, k){ tr.className = "row" + (k === i ? " on" : ""); });
+  detailEl.innerHTML =
+    '<div class="t">' + c.cat + '　<span class="sev ' + cls(c.sev) + '">' + c.sev + '</span></div>' +
+    '<div class="kv"><b>条数</b><span>' + c.n + ' 条对话</span></div>' +
+    '<div class="kv"><b>修复方</b><span>' + c.owner + '</span></div>' +
+    '<div class="ev">' + c.ev + '</div>' +
+    '<div class="fix"><b>动作：</b>' + c.fix + '</div>';
+}
+
+CASES.forEach(function(c, i){
+  var tr = document.createElement("tr");
+  tr.className = "row";
+  tr.innerHTML = '<td><span class="sev ' + cls(c.sev) + '">' + c.sev + '</span></td>' +
+                 '<td>' + c.cat + '</td><td>' + c.n + '</td><td>' + c.owner + '</td>';
+  tr.onclick = function(){ pick(i); };
+  rowsEl.appendChild(tr);
+});
+pick(0);
+
+var graphEl = document.getElementById("graph");
+AGENT.intents.forEach(function(it){
+  var line = document.createElement("div");
+  line.className = "chain";
+  var html = '<span class="node intent">' + it.n + '</span>';
+  it.tools.forEach(function(t){
+    var ghost = (t === "kb_search");
+    html += '<span class="arrow">→</span><span class="node ' + (ghost ? "ghost" : "tool") + '">' + t + '</span>';
+  });
+  html += '<span class="arrow">｜</span><span style="font-size:11px;color:#6B7280">' + it.note + '</span>';
+  line.innerHTML = html;
+  graphEl.appendChild(line);
+});
+
+var qEl = document.getElementById("quota");
+QUOTA.forEach(function(q){
+  var worst = Math.max(q.s, q.k) / 100;
+  var k = worst >= 1 ? "bad" : (worst >= 0.8 ? "warn" : "");
+  qEl.innerHTML +=
+    '<div class="qrow"><div class="qname">' + q.t + '　<span class="sev ' +
+      (k === "bad" ? "BLOCK" : (k === "warn" ? "WARN" : "INFO")) + '">' + q.state + '</span></div>' +
+    '<div class="meter"><i class="' + k + '" style="width:' + Math.min(q.s, 100) + '%"></i></div>' +
+    '<div class="qmeta">会话 ' + q.s.toFixed(1) + '% ｜ token ' + q.k.toFixed(1) +
+      '% ｜ 超限动作 ' + q.act + ' ｜ 预估费用 ' + q.cost + '</div>' +
+    '<div class="qmeta">' + q.adv + '</div></div>';
+});
+
+[].forEach.call(document.querySelectorAll(".tab"), function(t){
+  t.onclick = function(){
+    [].forEach.call(document.querySelectorAll(".tab"), function(x){ x.className = "tab"; });
+    [].forEach.call(document.querySelectorAll(".panel"), function(x){ x.className = "panel"; });
+    t.className = "tab on";
+    document.getElementById(t.dataset.p).className = "panel on";
+  };
+});
+</script>
+</body>
+</html>

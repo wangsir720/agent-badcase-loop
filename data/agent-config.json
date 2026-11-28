@@ -1,0 +1,21 @@
+{
+  "agent_id": "cs-online-v3",
+  "name": "在线客服 Agent",
+  "handoff_threshold": null,
+  "fallback": "",
+  "quota": {"overage_action": "degrade"},
+  "tools": [
+    {"name": "order_query", "required": ["order_id"], "optional": [], "risky": false, "timeout_ms": 2500},
+    {"name": "logi_trace", "required": ["tracking_no"], "optional": ["carrier"], "risky": false, "timeout_ms": 5200},
+    {"name": "refund_create", "required": ["order_id", "amount"], "optional": ["reason"], "risky": true, "timeout_ms": 3000},
+    {"name": "ticket_create", "required": ["title", "desc"], "optional": ["contact"], "risky": false, "timeout_ms": 6100},
+    {"name": "invoice_create", "required": ["order_id"], "optional": ["title"], "risky": false, "timeout_ms": 9200}
+  ],
+  "intents": [
+    {"name": "order_status", "tools": ["order_query", "logi_trace"], "handoff": false, "clarify": true},
+    {"name": "refund_create", "tools": ["refund_create"], "handoff": false, "clarify": false},
+    {"name": "tech_support", "tools": ["ticket_create"], "handoff": false, "clarify": false},
+    {"name": "complaint", "tools": [], "handoff": true, "clarify": false},
+    {"name": "faq", "tools": ["kb_search"], "handoff": false, "clarify": false}
+  ]
+}

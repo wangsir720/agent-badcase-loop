@@ -1,0 +1,18 @@
+{
+  "tenants": [
+    {
+      "tenant": "brand-a",
+      "sessions_limit": 1000,
+      "tokens_limit": 8000000,
+      "overage_action": "degrade",
+      "unit_price": 0.012
+    },
+    {
+      "tenant": "brand-b",
+      "sessions_limit": 6,
+      "tokens_limit": 20000,
+      "overage_action": "bill",
+      "unit_price": 0.012
+    }
+  ]
+}

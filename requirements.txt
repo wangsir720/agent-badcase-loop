@@ -1,0 +1,9 @@
+# 依赖
+
+本项目零第三方依赖，仅使用 Python 3.8+ 标准库（json / re / argparse / unittest）。
+
+无需 pip install。若环境需要显式声明，可执行：
+
+    pip install -r requirements.txt
+
+（本文件为空依赖声明，安装不会引入任何包。）
